@@ -1,7 +1,7 @@
 /*
 author          Oliver Blaser
-date            13.06.2025
-copyright       MIT - Copyright (c) 2025 Oliver Blaser
+date            06.12.2026
+copyright       MIT - Copyright (c) 2026 Oliver Blaser
 */
 
 #ifndef IG_OMW_VERSION_H
@@ -114,6 +114,12 @@ public:
         m_parseBuild(build);
     }
 
+    Semver(int32_t major, int32_t minor, int32_t patch, const char* const * pr, size_t prCount, const char* const * build = nullptr, size_t buildCount = 0)
+        : m_major(-1), m_minor(-1), m_patch(-1), m_preRelease(), m_build()
+    {
+        this->set(major, minor, patch, pr, prCount, build, buildCount);
+    }
+
     Semver(const char* str)
         : m_major(-1), m_minor(-1), m_patch(-1), m_preRelease(), m_build()
     {
@@ -132,6 +138,7 @@ public:
     virtual void set(const std::string& str) { m_parse(str); }
     void set(int32_t major, int32_t minor, int32_t patch, const char* preRelease = nullptr, const char* build = nullptr);
     void set(int32_t major, int32_t minor, int32_t patch, const std::string& preRelease, const std::string& build = "");
+    void set(int32_t major, int32_t minor, int32_t patch, const char* const * pr, size_t prCount, const char* const * build = nullptr, size_t buildCount = 0);
 
     int32_t major() const { return m_major; }
     int32_t minor() const { return m_minor; }

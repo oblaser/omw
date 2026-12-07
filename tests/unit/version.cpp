@@ -1,7 +1,7 @@
 /*
 author          Oliver Blaser
-date            14.06.2025
-copyright       MIT - Copyright (c) 2025 Oliver Blaser
+date            06.12.2026
+copyright       MIT - Copyright (c) 2026 Oliver Blaser
 */
 
 #include <cstdint>
@@ -10,6 +10,7 @@ copyright       MIT - Copyright (c) 2025 Oliver Blaser
 
 #include "catch2/catch.hpp"
 
+#include <omw/utility.h>
 #include <omw/version.h>
 
 
@@ -444,6 +445,99 @@ TEST_CASE("omw::Semver::set()")
     CHECK(v.toString() == "45.67.89-rc.5+00789.d.q");
     CHECK(v.hasBuild() == true);
     CHECK(v.isPreRelease() == true);
+}
+
+TEST_CASE("omw::Semver string array overloads")
+{
+    char pr0[] = "alpha.1";
+    char pr1[] = "test";
+
+    char* pr[] = { pr0, pr1 };
+    const char* cpr[] = { "x", "3.a" };
+
+    const char* const build[] = { "BUILD.IDENT", "test-x", "123" };
+
+    omw::Semver v, v2;
+
+
+
+    v = omw::Semver(1, 2, 3, pr, SIZEOF_ARRAY(pr), build, SIZEOF_ARRAY(build));
+    v2.set(1, 2, 3, pr, SIZEOF_ARRAY(pr), build, SIZEOF_ARRAY(build));
+    CHECK(v == v2);
+    CHECK(v.major() == 1);
+    CHECK(v.minor() == 2);
+    CHECK(v.patch() == 3);
+    CHECK(v.preRelease() == "alpha.1.test");
+    REQUIRE(v.preReleaseIdentifiers().size() == 3);
+    CHECK(v.preReleaseIdentifiers()[0] == "alpha");
+    CHECK(v.preReleaseIdentifiers()[1] == "1");
+    CHECK(v.preReleaseIdentifiers()[2] == "test");
+    CHECK(v.build() == "BUILD.IDENT.test-x.123");
+    REQUIRE(v.buildIdentifiers().size() == 4);
+    CHECK(v.buildIdentifiers()[0] == "BUILD");
+    CHECK(v.buildIdentifiers()[1] == "IDENT");
+    CHECK(v.buildIdentifiers()[2] == "test-x");
+    CHECK(v.buildIdentifiers()[3] == "123");
+    CHECK(v.toString() == "1.2.3-alpha.1.test+BUILD.IDENT.test-x.123");
+    CHECK(v.hasBuild() == true);
+    CHECK(v.isPreRelease() == true);
+
+    v = omw::Semver(1, 2, 3, cpr, SIZEOF_ARRAY(cpr), nullptr, 0);
+    v2.set(1, 2, 3, cpr, SIZEOF_ARRAY(cpr), nullptr, 0);
+    CHECK(v == v2);
+    CHECK(v.major() == 1);
+    CHECK(v.minor() == 2);
+    CHECK(v.patch() == 3);
+    CHECK(v.preRelease() == "x.3.a");
+    REQUIRE(v.preReleaseIdentifiers().size() == 3);
+    CHECK(v.preReleaseIdentifiers()[0] == "x");
+    CHECK(v.preReleaseIdentifiers()[1] == "3");
+    CHECK(v.preReleaseIdentifiers()[2] == "a");
+    CHECK(v.build() == "");
+    REQUIRE(v.buildIdentifiers().size() == 0);
+    CHECK(v.toString() == "1.2.3-x.3.a");
+    CHECK(v.hasBuild() == false);
+    CHECK(v.isPreRelease() == true);
+
+
+
+    cpr[0] = "beta";
+
+    v = omw::Semver(1, 2, 3, nullptr, 0, cpr, SIZEOF_ARRAY(cpr));
+    v2.set(1, 2, 3, nullptr, 0, cpr, SIZEOF_ARRAY(cpr));
+    CHECK(v == v2);
+    CHECK(v.major() == 1);
+    CHECK(v.minor() == 2);
+    CHECK(v.patch() == 3);
+    CHECK(v.preRelease() == "");
+    REQUIRE(v.preReleaseIdentifiers().size() == 0);
+    CHECK(v.build() == "beta.3.a");
+    REQUIRE(v.buildIdentifiers().size() == 3);
+    REQUIRE(v.buildIdentifiers()[0] == "beta");
+    REQUIRE(v.buildIdentifiers()[1] == "3");
+    REQUIRE(v.buildIdentifiers()[2] == "a");
+    CHECK(v.toString() == "1.2.3+beta.3.a");
+    CHECK(v.hasBuild() == true);
+    CHECK(v.isPreRelease() == false);
+
+
+
+    const char* oneEmpty[] = { "" };
+    const char* twoEmpty[] = { "", "" };
+
+    v = omw::Semver(1, 2, 3, oneEmpty, SIZEOF_ARRAY(oneEmpty), twoEmpty, SIZEOF_ARRAY(twoEmpty));
+    v2.set(1, 2, 3, oneEmpty, SIZEOF_ARRAY(oneEmpty), twoEmpty, SIZEOF_ARRAY(twoEmpty));
+    CHECK(v == v2);
+    CHECK(v.major() == 1);
+    CHECK(v.minor() == 2);
+    CHECK(v.patch() == 3);
+    CHECK(v.preRelease() == "");
+    REQUIRE(v.preReleaseIdentifiers().size() == 0);
+    CHECK(v.build() == "");
+    REQUIRE(v.buildIdentifiers().size() == 0);
+    CHECK(v.toString() == "1.2.3");
+    CHECK(v.hasBuild() == false);
+    CHECK(v.isPreRelease() == false);
 }
 
 TEST_CASE("omw::Semver::isValid()")

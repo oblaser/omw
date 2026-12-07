@@ -7,6 +7,7 @@
 New
 - `omw::cli::choice()`
 - Added string split overloads
+- Added `omw::Semver` string array overloads
 - Unified aliases for function name and signature identifiers
 
 Changed

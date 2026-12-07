@@ -1,7 +1,7 @@
 /*
 author          Oliver Blaser
-date            13.06.2025
-copyright       MIT - Copyright (c) 2025 Oliver Blaser
+date            06.12.2026
+copyright       MIT - Copyright (c) 2026 Oliver Blaser
 */
 
 #include <algorithm>
@@ -148,6 +148,59 @@ void omw::Semver::set(int32_t major, int32_t minor, int32_t patch, const std::st
 
     m_parsePreRelease(preRelease);
     m_parseBuild(build);
+}
+
+void omw::Semver::set(int32_t major, int32_t minor, int32_t patch, const char* const * pr, size_t prCount, const char* const * build, size_t buildCount)
+{
+    omw::StringVector tmp;
+
+    m_major = major;
+    m_minor = minor;
+    m_patch = patch;
+
+
+
+    m_build.clear();
+
+    if (build && buildCount)
+    {
+        m_build.reserve(buildCount);
+
+        for (size_t i = 0; i < buildCount; ++i)
+        {
+            tmp = omw::split(*(build + i), '.');
+
+            for (size_t j = 0; j < tmp.size(); ++j)
+            {
+                const auto& identifier = tmp[j];
+                if (!identifier.empty()) { m_build.push_back(identifier); }
+            }
+        }
+
+        m_build.shrink_to_fit();
+    }
+
+
+
+    m_preRelease.clear();
+
+    if (pr && prCount)
+    {
+        m_preRelease.reserve(prCount);
+
+        for (size_t i = 0; i < prCount; ++i)
+        {
+            tmp = omw::split(*(pr + i), '.');
+
+            for (size_t j = 0; j < tmp.size(); ++j)
+            {
+                const auto& identifier = tmp[j];
+                if (!identifier.empty()) { m_preRelease.push_back(identifier); }
+            }
+        }
+
+        m_preRelease.shrink_to_fit();
+    }
 }
 
 int omw::Semver::compare(const omw::Semver& other) const

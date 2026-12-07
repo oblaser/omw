@@ -1,6 +1,6 @@
 # author        Oliver Blaser
-# date          16.12.2023
-# copyright     MIT - Copyright (c) 2023 Oliver Blaser
+# date          06.12.2026
+# copyright     MIT - Copyright (c) 2026 Oliver Blaser
 
 cmake_minimum_required(VERSION 3.13)
 
@@ -39,11 +39,11 @@ set(SOURCES_UNIT_TEST
 )
 
 #add_executable(${UNIT_TEST_EXE_SHARED} ${SOURCES_UNIT_TEST})
-#target_link_libraries(${UNIT_TEST_EXE_SHARED} lib${BINSHARED}.so)
+#target_link_libraries(${UNIT_TEST_EXE_SHARED} ${BINSHARED})
 #set_target_properties(${UNIT_TEST_EXE_SHARED} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ../)
 #target_compile_options(${UNIT_TEST_EXE_SHARED} PRIVATE ${OMW_COMPILE_OPTIONS})
 
 add_executable(${UNIT_TEST_EXE_STATIC} ${SOURCES_UNIT_TEST})
-target_link_libraries(${UNIT_TEST_EXE_STATIC} lib${BINSTATIC}.a)
+target_link_libraries(${UNIT_TEST_EXE_STATIC} ${BINSTATIC})
 set_target_properties(${UNIT_TEST_EXE_STATIC} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ../)
 target_compile_options(${UNIT_TEST_EXE_STATIC} PRIVATE ${OMW_COMPILE_OPTIONS})
